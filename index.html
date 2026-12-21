@@ -1,0 +1,1340 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Nabung — Andre & Ester</title>
+  <meta name="theme-color" content="#0ea5e9" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-title" content="Nabung" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%230ea5e9'/%3E%3Cstop offset='100%25' stop-color='%23ec4899'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='18' fill='url(%23g)'/%3E%3Cpath d='M32 48s-16-9.5-16-20.5C16 21.7 20.7 17 26.5 17c3.3 0 5.5 1.8 5.5 1.8s2.2-1.8 5.5-1.8C43.3 17 48 21.7 48 27.5 48 38.5 32 48 32 48z' fill='%23fff'/%3E%3C/svg%3E" />
+  <style>
+    :root {
+      --sky: #0ea5e9;
+      --sky-dark: #0284c7;
+      --pink: #ec4899;
+      --pink-dark: #db2777;
+      --glass: rgba(255, 255, 255, 0.84);
+      --glass-strong: rgba(255, 255, 255, 0.94);
+      --text: #0f172a;
+      --muted: #475569;
+      --border: rgba(255, 255, 255, 0.7);
+      --shadow: 0 12px 32px rgba(14, 165, 233, 0.16);
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0; padding: 0; min-height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      color: var(--text);
+      background: linear-gradient(135deg, #bae6fd 0%, #e0f2fe 45%, #fce7f3 100%);
+      overflow-x: hidden;
+    }
+
+    /* Background 2 Layer (Full utuh tanpa terpotong & tidak menghalangi klik) */
+    #bgPhotoBlurLayer, #bgPhotoLayer, #bgOverlay, #heartsLayer {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none !important;
+    }
+    #bgPhotoBlurLayer {
+      z-index: 0;
+      background-position: center;
+      background-size: cover;
+      background-repeat: no-repeat;
+      filter: blur(20px) brightness(0.95);
+      transform: scale(1.08);
+      opacity: 0.75;
+    }
+    #bgPhotoLayer {
+      z-index: 1;
+      background-position: center;
+      background-size: contain;
+      background-repeat: no-repeat;
+    }
+    #bgOverlay {
+      z-index: 2;
+      background: linear-gradient(180deg, rgba(186, 230, 253, 0.28) 0%, rgba(252, 231, 243, 0.28) 100%);
+    }
+    #heartsLayer {
+      z-index: 3;
+      overflow: hidden;
+    }
+
+    .floating-heart {
+      position: absolute;
+      bottom: -40px;
+      color: rgba(236, 72, 153, 0.55);
+      animation: floatUp linear infinite;
+      user-select: none;
+    }
+    @keyframes floatUp {
+      0% { transform: translateY(0) scale(0.8) rotate(0deg); opacity: 0; }
+      15% { opacity: 0.85; }
+      85% { opacity: 0.65; }
+      100% { transform: translateY(-110vh) scale(1.2) rotate(25deg); opacity: 0; }
+    }
+
+    /* Interactive UI Layer */
+    .ui-layer {
+      position: relative;
+      z-index: 10;
+      min-height: 100vh;
+    }
+
+    .hidden { display: none !important; }
+
+    /* Landing Gate */
+    #landingGate {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px 40px;
+      min-height: 100vh;
+    }
+
+    .glass-card {
+      background: var(--glass);
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      border: 1px solid var(--border);
+      border-radius: 24px;
+      box-shadow: var(--shadow);
+    }
+
+    .landing-card {
+      width: 100%;
+      max-width: 440px;
+      padding: 26px 22px;
+      text-align: center;
+    }
+
+    .brand-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      color: #0369a1;
+      background: rgba(224, 242, 254, 0.9);
+      margin-bottom: 12px;
+    }
+
+    .landing-title {
+      margin: 0;
+      font-size: 28px;
+      font-weight: 800;
+      background: linear-gradient(90deg, var(--sky-dark), var(--pink));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .landing-sub {
+      margin: 6px 0 14px;
+      font-size: 14px;
+      color: var(--muted);
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 5px 12px;
+      border-radius: 999px;
+      background: rgba(220, 252, 231, 0.92);
+      color: #166534;
+      margin-bottom: 16px;
+    }
+    .status-pill.syncing { background: rgba(254, 243, 199, 0.95); color: #92400e; }
+    .status-pill.offline { background: rgba(241, 245, 249, 0.95); color: #475569; }
+
+    .saver-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .btn {
+      border: none;
+      cursor: pointer;
+      font-family: inherit;
+      font-weight: 700;
+      border-radius: 16px;
+      padding: 12px 14px;
+      font-size: 14px;
+      transition: transform 0.12s ease, opacity 0.12s ease;
+    }
+    .btn:active { transform: scale(0.97); }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .btn-saver {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      padding: 14px 10px;
+      color: #fff;
+      box-shadow: 0 6px 18px rgba(15, 23, 42, 0.12);
+    }
+    .btn-saver small {
+      font-weight: 600;
+      font-size: 11px;
+      opacity: 0.92;
+    }
+
+    .btn-sky { background: linear-gradient(135deg, #38bdf8, #0284c7); color: #fff; }
+    .btn-pink { background: linear-gradient(135deg, #f472b6, #db2777); color: #fff; }
+    .btn-soft {
+      background: rgba(255, 255, 255, 0.88);
+      color: var(--text);
+      border: 1px solid rgba(14, 165, 233, 0.25);
+    }
+    .btn-danger { background: #fee2e2; color: #b91c1c; }
+
+    .landing-actions {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    /* Corner Photo Lock */
+    .photo-lock-bar {
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 25;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: var(--glass-strong);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
+      border-radius: 999px;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.12);
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .photo-lock-bar button {
+      border: none;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* App Main */
+    #appMain {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 14px 14px 96px;
+    }
+
+    .app-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 16px;
+      margin-bottom: 14px;
+    }
+    .app-header h2 { margin: 0; font-size: 18px; font-weight: 800; }
+    .app-header p { margin: 2px 0 0; font-size: 12px; color: var(--muted); }
+
+    .section-card { padding: 16px; margin-bottom: 14px; }
+
+    .total-label {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+    .total-value {
+      font-size: 30px;
+      font-weight: 800;
+      color: var(--sky-dark);
+      margin: 4px 0 10px;
+    }
+
+    .progress-track {
+      width: 100%;
+      height: 12px;
+      background: rgba(255, 255, 255, 0.75);
+      border-radius: 999px;
+      overflow: hidden;
+      margin-bottom: 8px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, var(--sky), var(--pink));
+      border-radius: 999px;
+      transition: width 0.3s ease;
+    }
+
+    .meta-row {
+      display: flex;
+      justify-content: space-between;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 12px;
+    }
+    .stat-box {
+      background: rgba(255, 255, 255, 0.78);
+      border-radius: 16px;
+      padding: 12px;
+      border-left: 5px solid var(--sky);
+    }
+    .stat-box .name { font-size: 13px; font-weight: 800; }
+    .stat-box .amount { font-size: 16px; font-weight: 800; margin-top: 4px; }
+    .stat-box .sub { font-size: 11px; color: var(--muted); margin-top: 2px; }
+
+    /* Form */
+    .form-group { margin-bottom: 12px; }
+    .form-group label {
+      display: block;
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--muted);
+      margin-bottom: 5px;
+    }
+    input, select, textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border-radius: 12px;
+      border: 1px solid rgba(14, 165, 233, 0.3);
+      background: rgba(255, 255, 255, 0.94);
+      font-family: inherit;
+      font-size: 14px;
+      color: var(--text);
+    }
+    .type-toggle {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .nominal-chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .chip {
+      border: 1px solid rgba(14, 165, 233, 0.3);
+      background: rgba(255, 255, 255, 0.9);
+      color: var(--sky-dark);
+      border-radius: 999px;
+      padding: 6px 10px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* History */
+    .tx-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 12px;
+      background: rgba(255, 255, 255, 0.85);
+      border-radius: 14px;
+      margin-bottom: 8px;
+      gap: 10px;
+    }
+    .tx-info strong { font-size: 14px; }
+    .tx-info div { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .tx-right { text-align: right; }
+    .tx-amount { font-size: 14px; font-weight: 800; }
+    .tx-in { color: #059669; }
+    .tx-out { color: #dc2626; }
+
+    /* Bottom Nav */
+    .bottom-nav {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      z-index: 30;
+      display: flex;
+      justify-content: space-around;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid rgba(14, 165, 233, 0.18);
+      padding: 8px 6px calc(8px + env(safe-area-inset-bottom));
+    }
+    .nav-btn {
+      flex: 1;
+      border: none;
+      background: transparent;
+      cursor: pointer;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--muted);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px;
+    }
+    .nav-btn.active { color: var(--pink-dark); }
+    .nav-btn .ico { font-size: 18px; }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgba(15, 23, 42, 0.48);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: #fff;
+      border-radius: 22px;
+      padding: 20px;
+      box-shadow: 0 20px 40px rgba(15, 23, 42, 0.25);
+    }
+    .modal-card h3 { margin: 0 0 12px; font-size: 18px; }
+
+    .toast {
+      position: fixed;
+      top: 16px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 60;
+      background: #0f172a;
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 600;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);
+    }
+
+    .row-btns { display: flex; gap: 8px; flex-wrap: wrap; }
+  </style>
+</head>
+<body>
+  <!-- Background 2 Layer (Full utuh tanpa terpotong) -->
+  <div id="bgPhotoBlurLayer"></div>
+  <div id="bgPhotoLayer"></div>
+  <div id="bgOverlay"></div>
+  <div id="heartsLayer"></div>
+
+  <!-- Toast -->
+  <div id="toast" class="toast hidden"></div>
+
+  <!-- Corner Photo Lock Bar (di Landing Gate) -->
+  <div id="landingPhotoBar" class="photo-lock-bar">
+    <span id="landingPhotoStatus">🔒 Foto Terkunci</span>
+    <button id="landingUnlockBtn" class="btn-sky" type="button">Ubah Foto</button>
+    <button id="landingPickBtn" class="btn-pink hidden" type="button">Pilih Foto</button>
+    <button id="landingCancelPhotoBtn" class="btn-soft hidden" type="button">Batal</button>
+  </div>
+  <input id="photoFileInput" type="file" accept="image/*" class="hidden" disabled />
+
+  <!-- Landing Gate -->
+  <div id="landingGate" class="ui-layer">
+    <div class="glass-card landing-card">
+      <div class="brand-badge">💙 Tabungan Bersama 💕</div>
+      <h1 class="landing-title">Nabung</h1>
+      <p class="landing-sub">Andre & Ester — Pilih tabungan untuk masuk</p>
+      <div class="status-pill syncing" id="syncStatusPill">⏳ Menghubungkan ke Cloud...</div>
+
+      <div id="landingSaverGrid" class="saver-grid"></div>
+
+      <div class="landing-actions">
+        <button id="btnAddSaverLanding" type="button" class="btn btn-soft">➕ Tambah Penabung Baru</button>
+        <button id="btnEnterGuest" type="button" class="btn btn-soft">👀 Lihat Sebagai Tamu (Hanya Lihat)</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- App Main -->
+  <div id="appMain" class="ui-layer hidden">
+    <header class="glass-card app-header">
+      <div>
+        <h2 id="headerTitle">Nabung Bersama</h2>
+        <p id="headerSub">Masuk sebagai: -</p>
+      </div>
+      <button id="btnSwitchUser" type="button" class="btn btn-soft" style="padding:8px 12px;font-size:12px;">Ganti</button>
+    </header>
+
+    <!-- Tab Ringkasan -->
+    <section id="tabRingkasan" class="tab-panel">
+      <div class="glass-card section-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+          <div class="total-label">Total Tabungan Terkumpul</div>
+          <span class="status-pill syncing" id="syncStatusPillHeader" style="margin:0;font-size:10px;padding:3px 8px;">⏳ Sync...</span>
+        </div>
+        <div class="total-value" id="totalCombined">Rp0</div>
+        <div class="progress-track"><div id="goalProgressFill" class="progress-fill"></div></div>
+        <div class="meta-row">
+          <span id="goalPercentText">0% dari target</span>
+          <span id="goalTargetText">Target: Rp10.000.000</span>
+        </div>
+        <div class="meta-row" style="margin-top:6px;">
+          <span id="countdownText">Menuju 31 Des 2027</span>
+          <span id="txCountText">0 transaksi</span>
+        </div>
+        <div id="saverStatsGrid" class="stats-grid"></div>
+      </div>
+
+      <div class="glass-card section-card" id="quickActionCard">
+        <div class="total-label" style="margin-bottom:8px;">Aksi Cepat</div>
+        <div class="row-btns">
+          <button id="btnGoTransaksi" type="button" class="btn btn-sky" style="flex:1;">+ Tambah Tabungan</button>
+          <button id="btnEditTargetQuick" type="button" class="btn btn-pink">🎯 Target</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tab Transaksi -->
+    <section id="tabTransaksi" class="tab-panel hidden">
+      <div class="glass-card section-card">
+        <h3 style="margin:0 0 12px;font-size:16px;">Catat Tabungan</h3>
+        <div id="guestNotice" class="hidden" style="padding:12px;border-radius:12px;background:#fef3c7;color:#92400e;font-size:13px;font-weight:600;margin-bottom:12px;">
+          Anda sedang dalam Mode Tamu (hanya lihat). Pilih tabungan Anda untuk menambah catatan.
+        </div>
+        <form id="txForm">
+          <div class="type-toggle">
+            <button type="button" id="btnTypeIn" class="btn btn-sky">💰 Setor</button>
+            <button type="button" id="btnTypeOut" class="btn btn-soft">💸 Tarik</button>
+          </div>
+          <div class="form-group">
+            <label for="txSaver">Pemilik Tabungan</label>
+            <select id="txSaver"></select>
+          </div>
+          <div class="form-group">
+            <label for="txAmount">Nominal (Rp)</label>
+            <input id="txAmount" type="number" min="1" placeholder="Contoh: 50000" required />
+            <div class="nominal-chips">
+              <button type="button" class="chip" data-add="10000">+10rb</button>
+              <button type="button" class="chip" data-add="20000">+20rb</button>
+              <button type="button" class="chip" data-add="50000">+50rb</button>
+              <button type="button" class="chip" data-add="100000">+100rb</button>
+              <button type="button" class="chip" data-add="500000">+500rb</button>
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="txDate">Tanggal</label>
+            <input id="txDate" type="date" required />
+          </div>
+          <div class="form-group">
+            <label for="txNote">Catatan (Opsional)</label>
+            <input id="txNote" type="text" placeholder="Contoh: Nabung harian" />
+          </div>
+          <button id="btnSaveTx" type="submit" class="btn btn-pink" style="width:100%;">Simpan Transaksi</button>
+        </form>
+      </div>
+    </section>
+
+    <!-- Tab Riwayat -->
+    <section id="tabRiwayat" class="tab-panel hidden">
+      <div class="glass-card section-card">
+        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;gap:8px;">
+          <h3 style="margin:0;font-size:16px;">Riwayat Transaksi</h3>
+          <select id="filterSaver" style="width:auto;padding:7px 10px;font-size:12px;">
+            <option value="all">Semua</option>
+          </select>
+        </div>
+        <div id="txList"></div>
+      </div>
+    </section>
+
+    <!-- Tab Pengaturan -->
+    <section id="tabPengaturan" class="tab-panel hidden">
+      <div class="glass-card section-card">
+        <h3 style="margin:0 0 10px;font-size:16px;">Foto Background</h3>
+        <p style="font-size:12px;color:var(--muted);margin:0 0 10px;">
+          Foto tampil full utuh tanpa terpotong dan otomatis tersinkron ke semua perangkat. Tekan <strong>Ubah Foto</strong> terlebih dahulu untuk membuka kunci.
+        </p>
+        <div class="row-btns">
+          <button id="settingsUnlockPhotoBtn" type="button" class="btn btn-sky">🔒 Ubah Foto</button>
+          <button id="settingsPickPhotoBtn" type="button" class="btn btn-pink" disabled>Pilih Foto Baru</button>
+          <button id="settingsCancelPhotoBtn" type="button" class="btn btn-soft hidden">Batal</button>
+        </div>
+      </div>
+
+      <div class="glass-card section-card">
+        <h3 style="margin:0 0 10px;font-size:16px;">Kelola Penabung</h3>
+        <div id="settingsSaverList" style="margin-bottom:10px;"></div>
+        <button id="btnAddSaverSettings" type="button" class="btn btn-sky" style="width:100%;">+ Tambah Penabung</button>
+      </div>
+
+      <div class="glass-card section-card">
+        <h3 style="margin:0 0 10px;font-size:16px;">Target Tabungan</h3>
+        <div class="form-group">
+          <input id="settingsTargetInput" type="number" min="1000" placeholder="Contoh: 10000000" />
+        </div>
+        <button id="btnSaveTarget" type="button" class="btn btn-pink" style="width:100%;">Simpan Target</button>
+      </div>
+
+      <div class="glass-card section-card">
+        <h3 style="margin:0 0 10px;font-size:16px;">Backup & Data</h3>
+        <div class="row-btns">
+          <button id="btnExportCsv" type="button" class="btn btn-soft" style="flex:1;">Ekspor CSV</button>
+          <button id="btnBackupJson" type="button" class="btn btn-sky" style="flex:1;">Cadangkan JSON</button>
+        </div>
+        <div class="row-btns" style="margin-top:8px;">
+          <button id="btnRestoreJson" type="button" class="btn btn-pink" style="flex:1;">Pulihkan JSON</button>
+          <button id="btnResetData" type="button" class="btn btn-danger">Reset</button>
+        </div>
+        <input id="restoreFileInput" type="file" accept=".json,application/json" class="hidden" />
+      </div>
+    </section>
+  </div>
+
+  <!-- Bottom Nav -->
+  <nav id="bottomNav" class="bottom-nav hidden">
+    <button type="button" class="nav-btn active" data-tab="tabRingkasan"><span class="ico">💙</span><span>Ringkasan</span></button>
+    <button type="button" class="nav-btn" data-tab="tabTransaksi"><span class="ico">➕</span><span>Nabung</span></button>
+    <button type="button" class="nav-btn" data-tab="tabRiwayat"><span class="ico">📋</span><span>Riwayat</span></button>
+    <button type="button" class="nav-btn" data-tab="tabPengaturan"><span class="ico">⚙️</span><span>Pengaturan</span></button>
+  </nav>
+
+  <!-- Modal Tambah Penabung -->
+  <div id="saverModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <h3>Tambah Penabung Baru</h3>
+      <div class="form-group">
+        <label for="newSaverName">Nama Penabung</label>
+        <input id="newSaverName" type="text" placeholder="Contoh: Adik / Ibu / Budi" />
+      </div>
+      <div class="form-group">
+        <label for="newSaverColor">Warna Tema</label>
+        <select id="newSaverColor">
+          <option value="#0284c7">Biru Langit</option>
+          <option value="#db2777">Pink Love</option>
+          <option value="#7c3aed">Ungu</option>
+          <option value="#059669">Hijau</option>
+          <option value="#ea580c">Oranye</option>
+        </select>
+      </div>
+      <div class="row-btns">
+        <button id="btnCancelSaverModal" type="button" class="btn btn-soft" style="flex:1;">Batal</button>
+        <button id="btnConfirmSaverModal" type="button" class="btn btn-sky" style="flex:1;">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Firebase SDK Compat (stabil & kompatibel di semua browser) -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // Konfigurasi Firebase milik Andre & Ester
+      var FIREBASE_CONFIG = {
+        apiKey: "AIzaSyCp31q-WcmYWdnquxkBlHexP3dDvof7ol0",
+        authDomain: "nabung-andre-dan-ester.firebaseapp.com",
+        projectId: "nabung-andre-dan-ester",
+        storageBucket: "nabung-andre-dan-ester.firebasestorage.app",
+        messagingSenderId: "365549260653",
+        appId: "1:365549260653:web:695c84d69560a573961464",
+        measurementId: "G-H7L25SW1Z1"
+      };
+
+      var CLOUD_COLLECTION = 'nabung_shared';
+      var CLOUD_DOC_ID = 'andre_ester_2027';
+      var LS_KEY = 'nabung_andre_ester_persist_v1';
+      var IDB_NAME = 'NabungAndreEsterDB';
+      var IDB_STORE = 'stateStore';
+      var DEFAULT_END_DATE = '2027-12-31';
+
+      var db = null;
+      var isCloudReady = false;
+      var isApplyingRemote = false;
+
+      var state = {
+        target: 10000000,
+        savers: [
+          { id: 'andre', name: 'Andre', color: '#0284c7' },
+          { id: 'ester', name: 'Ester', color: '#db2777' }
+        ],
+        transactions: [],
+        bgPhoto: '',
+        updatedAt: 0
+      };
+
+      var currentUserId = null;
+      var currentTxType = 'in';
+      var isPhotoUnlocked = false;
+
+      function $(id) { return document.getElementById(id); }
+
+      function setSyncStatus(mode, text) {
+        var ids = ['syncStatusPill', 'syncStatusPillHeader'];
+        ids.forEach(function (id) {
+          var el = $(id);
+          if (!el) return;
+          el.className = 'status-pill' + (mode === 'syncing' ? ' syncing' : mode === 'offline' ? ' offline' : '');
+          el.textContent = text;
+        });
+      }
+
+      function formatRp(num) {
+        var n = Math.round(Number(num) || 0);
+        return 'Rp' + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '.');
+      }
+
+      function showToast(msg) {
+        var t = $('toast');
+        if (!t) return;
+        t.textContent = msg;
+        t.classList.remove('hidden');
+        clearTimeout(t._timer);
+        t._timer = setTimeout(function () { t.classList.add('hidden'); }, 2400);
+      }
+
+      function todayISO() {
+        var d = new Date();
+        var m = String(d.getMonth() + 1).padStart(2, '0');
+        var day = String(d.getDate()).padStart(2, '0');
+        return d.getFullYear() + '-' + m + '-' + day;
+      }
+
+      // Kompres foto agar selalu muat di Firestore (batas 1 MB per dokumen)
+      function compressImage(dataUrl, maxWidth, quality, cb) {
+        var img = new Image();
+        img.onload = function () {
+          var w = img.width;
+          var h = img.height;
+          if (w > maxWidth) {
+            h = Math.round(h * (maxWidth / w));
+            w = maxWidth;
+          }
+          var canvas = document.createElement('canvas');
+          canvas.width = w;
+          canvas.height = h;
+          var ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, w, h);
+          try {
+            cb(canvas.toDataURL('image/jpeg', quality));
+          } catch (e) {
+            cb(dataUrl);
+          }
+        };
+        img.onerror = function () { cb(dataUrl); };
+        img.src = dataUrl;
+      }
+
+      // IndexedDB helper (cadangan lokal)
+      function openIDB() {
+        return new Promise(function (resolve) {
+          if (!window.indexedDB) { resolve(null); return; }
+          try {
+            var req = window.indexedDB.open(IDB_NAME, 1);
+            req.onupgradeneeded = function (e) {
+              var idb = e.target.result;
+              if (!idb.objectStoreNames.contains(IDB_STORE)) idb.createObjectStore(IDB_STORE);
+            };
+            req.onsuccess = function () { resolve(req.result); };
+            req.onerror = function () { resolve(null); };
+          } catch (err) { resolve(null); }
+        });
+      }
+
+      function saveLocal() {
+        try {
+          localStorage.setItem(LS_KEY, JSON.stringify({
+            target: state.target,
+            savers: state.savers,
+            transactions: state.transactions,
+            updatedAt: state.updatedAt
+          }));
+        } catch (e) {}
+
+        openIDB().then(function (idb) {
+          if (!idb) return;
+          try {
+            var tx = idb.transaction(IDB_STORE, 'readwrite');
+            tx.objectStore(IDB_STORE).put(state, 'main');
+          } catch (e) {}
+        });
+      }
+
+      function loadLocal(cb) {
+        try {
+          var raw = localStorage.getItem(LS_KEY);
+          if (raw) {
+            var parsed = JSON.parse(raw);
+            if (parsed && Array.isArray(parsed.savers)) {
+              state.target = Number(parsed.target) || 10000000;
+              state.savers = parsed.savers.length ? parsed.savers : state.savers;
+              state.transactions = Array.isArray(parsed.transactions) ? parsed.transactions : [];
+              state.updatedAt = Number(parsed.updatedAt) || 0;
+            }
+          }
+        } catch (e) {}
+
+        openIDB().then(function (idb) {
+          if (!idb) { if (cb) cb(); return; }
+          try {
+            var tx = idb.transaction(IDB_STORE, 'readonly');
+            var req = tx.objectStore(IDB_STORE).get('main');
+            req.onsuccess = function () {
+              var d = req.result;
+              if (d) {
+                if (d.bgPhoto && !state.bgPhoto) {
+                  state.bgPhoto = d.bgPhoto;
+                  applyBackground();
+                }
+                if ((Number(d.updatedAt) || 0) > state.updatedAt) {
+                  state.target = Number(d.target) || state.target;
+                  if (Array.isArray(d.savers) && d.savers.length) state.savers = d.savers;
+                  if (Array.isArray(d.transactions)) state.transactions = d.transactions;
+                  state.updatedAt = Number(d.updatedAt) || 0;
+                }
+              }
+              if (cb) cb();
+            };
+            req.onerror = function () { if (cb) cb(); };
+          } catch (e) { if (cb) cb(); }
+        });
+      }
+
+      function pushToCloud() {
+        if (!db || !isCloudReady || isApplyingRemote) return;
+        setSyncStatus('syncing', '⏳ Menyimpan ke Cloud...');
+        var payload = {
+          target: Number(state.target) || 10000000,
+          savers: state.savers,
+          transactions: state.transactions,
+          bgPhoto: state.bgPhoto || '',
+          updatedAt: state.updatedAt || Date.now()
+        };
+        db.collection(CLOUD_COLLECTION).doc(CLOUD_DOC_ID).set(payload)
+          .then(function () {
+            setSyncStatus('ok', '☁️ Tersinkron Cloud Real-Time');
+          })
+          .catch(function (err) {
+            console.warn('Firestore write error:', err);
+            setSyncStatus('offline', '⚠️ Tersimpan Lokal (Cloud belum aktif)');
+          });
+      }
+
+      function saveState() {
+        state.updatedAt = Date.now();
+        saveLocal();
+        pushToCloud();
+      }
+
+      function initFirebase() {
+        if (typeof firebase === 'undefined') {
+          setSyncStatus('offline', '📱 Mode Lokal (Offline)');
+          return;
+        }
+        try {
+          firebase.initializeApp(FIREBASE_CONFIG);
+          db = firebase.firestore();
+          isCloudReady = true;
+
+          db.collection(CLOUD_COLLECTION).doc(CLOUD_DOC_ID).onSnapshot(
+            function (doc) {
+              if (!doc.exists) {
+                if (state.transactions.length > 0 || state.bgPhoto) {
+                  pushToCloud();
+                } else {
+                  setSyncStatus('ok', '☁️ Tersinkron Cloud Real-Time');
+                }
+                return;
+              }
+              var remote = doc.data();
+              if (!remote) return;
+
+              var remoteUpdated = Number(remote.updatedAt) || 0;
+              if (remoteUpdated > state.updatedAt) {
+                isApplyingRemote = true;
+                state.target = Number(remote.target) || 10000000;
+                if (Array.isArray(remote.savers) && remote.savers.length) state.savers = remote.savers;
+                if (Array.isArray(remote.transactions)) state.transactions = remote.transactions;
+                if (typeof remote.bgPhoto === 'string') {
+                  state.bgPhoto = remote.bgPhoto;
+                  applyBackground();
+                }
+                state.updatedAt = remoteUpdated;
+                saveLocal();
+                renderAll();
+                isApplyingRemote = false;
+              } else if (state.updatedAt > remoteUpdated && !isApplyingRemote) {
+                pushToCloud();
+              }
+              setSyncStatus('ok', '☁️ Tersinkron Cloud Real-Time');
+            },
+            function (err) {
+              console.warn('Firestore snapshot error:', err);
+              setSyncStatus('offline', '⚠️ Tersimpan Lokal (Cek Rules Firestore)');
+            }
+          );
+        } catch (err) {
+          console.warn('Firebase init error:', err);
+          setSyncStatus('offline', '📱 Mode Lokal (Offline)');
+        }
+      }
+
+      function applyBackground() {
+        var blurEl = $('bgPhotoBlurLayer');
+        var mainEl = $('bgPhotoLayer');
+        if (!blurEl || !mainEl) return;
+        if (state.bgPhoto) {
+          blurEl.style.backgroundImage = 'url("' + state.bgPhoto + '")';
+          mainEl.style.backgroundImage = 'url("' + state.bgPhoto + '")';
+        } else {
+          blurEl.style.backgroundImage = 'none';
+          mainEl.style.backgroundImage = 'none';
+        }
+      }
+
+      function spawnHearts() {
+        var layer = $('heartsLayer');
+        if (!layer) return;
+        layer.innerHTML = '';
+        var emojis = ['💗', '💖', '💕', '💙', '🩵'];
+        for (var i = 0; i < 14; i++) {
+          var s = document.createElement('span');
+          s.className = 'floating-heart';
+          s.textContent = emojis[i % emojis.length];
+          s.style.left = Math.random() * 100 + '%';
+          s.style.fontSize = (14 + Math.random() * 16) + 'px';
+          s.style.animationDuration = (9 + Math.random() * 8) + 's';
+          s.style.animationDelay = (Math.random() * 10) + 's';
+          layer.appendChild(s);
+        }
+      }
+
+      function getSaverTotal(saverId) {
+        return state.transactions.reduce(function (sum, tx) {
+          if (tx.saverId !== saverId) return sum;
+          return tx.type === 'out' ? sum - Number(tx.amount || 0) : sum + Number(tx.amount || 0);
+        }, 0);
+      }
+
+      function getCombinedTotal() {
+        return state.transactions.reduce(function (sum, tx) {
+          return tx.type === 'out' ? sum - Number(tx.amount || 0) : sum + Number(tx.amount || 0);
+        }, 0);
+      }
+
+      function syncPhotoLockUI() {
+        var input = $('photoFileInput');
+        if (input) input.disabled = !isPhotoUnlocked;
+
+        if ($('landingPhotoStatus')) {
+          $('landingPhotoStatus').textContent = isPhotoUnlocked ? '🔓 Kunci Terbuka' : '🔒 Foto Terkunci';
+        }
+        if ($('landingUnlockBtn')) $('landingUnlockBtn').classList.toggle('hidden', isPhotoUnlocked);
+        if ($('landingPickBtn')) $('landingPickBtn').classList.toggle('hidden', !isPhotoUnlocked);
+        if ($('landingCancelPhotoBtn')) $('landingCancelPhotoBtn').classList.toggle('hidden', !isPhotoUnlocked);
+
+        if ($('settingsUnlockPhotoBtn')) $('settingsUnlockPhotoBtn').classList.toggle('hidden', isPhotoUnlocked);
+        if ($('settingsPickPhotoBtn')) $('settingsPickPhotoBtn').disabled = !isPhotoUnlocked;
+        if ($('settingsCancelPhotoBtn')) $('settingsCancelPhotoBtn').classList.toggle('hidden', !isPhotoUnlocked);
+      }
+
+      function enterApp(userId) {
+        currentUserId = userId;
+        $('landingGate').classList.add('hidden');
+        $('landingPhotoBar').classList.add('hidden');
+        $('appMain').classList.remove('hidden');
+        $('bottomNav').classList.remove('hidden');
+        if (userId !== 'guest' && $('txSaver')) $('txSaver').value = userId;
+        switchTab('tabRingkasan');
+        renderAll();
+      }
+
+      function exitToLanding() {
+        currentUserId = null;
+        $('appMain').classList.add('hidden');
+        $('bottomNav').classList.add('hidden');
+        $('landingGate').classList.remove('hidden');
+        $('landingPhotoBar').classList.remove('hidden');
+        renderLanding();
+      }
+
+      function switchTab(tabId) {
+        var panels = document.querySelectorAll('.tab-panel');
+        for (var i = 0; i < panels.length; i++) panels[i].classList.add('hidden');
+        var target = $(tabId);
+        if (target) target.classList.remove('hidden');
+
+        var btns = document.querySelectorAll('.nav-btn');
+        for (var j = 0; j < btns.length; j++) {
+          btns[j].classList.toggle('active', btns[j].getAttribute('data-tab') === tabId);
+        }
+      }
+
+      function renderLanding() {
+        var grid = $('landingSaverGrid');
+        if (!grid) return;
+        grid.innerHTML = '';
+        state.savers.forEach(function (sv) {
+          var btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'btn btn-saver';
+          btn.style.background = sv.color || '#0284c7';
+          btn.innerHTML = '<span>' + sv.name + '</span><small>' + formatRp(getSaverTotal(sv.id)) + '</small>';
+          btn.addEventListener('click', function () { enterApp(sv.id); });
+          grid.appendChild(btn);
+        });
+      }
+
+      function renderAll() {
+        renderLanding();
+
+        var isGuest = currentUserId === 'guest';
+        var activeSaver = state.savers.find(function (s) { return s.id === currentUserId; });
+        if ($('headerSub')) {
+          $('headerSub').textContent = isGuest
+            ? 'Mode Tamu (Hanya Lihat)'
+            : (activeSaver ? 'Masuk sebagai: ' + activeSaver.name : 'Tabungan Bersama');
+        }
+
+        if ($('quickActionCard')) $('quickActionCard').classList.toggle('hidden', isGuest);
+        if ($('guestNotice')) $('guestNotice').classList.toggle('hidden', !isGuest);
+        if ($('btnSaveTx')) $('btnSaveTx').disabled = isGuest;
+
+        var total = getCombinedTotal();
+        var pct = state.target > 0 ? Math.min(100, Math.round((total / state.target) * 100)) : 0;
+        if ($('totalCombined')) $('totalCombined').textContent = formatRp(total);
+        if ($('goalProgressFill')) $('goalProgressFill').style.width = Math.max(0, pct) + '%';
+        if ($('goalPercentText')) $('goalPercentText').textContent = pct + '% dari target';
+        if ($('goalTargetText')) $('goalTargetText').textContent = 'Target: ' + formatRp(state.target);
+        if ($('settingsTargetInput')) $('settingsTargetInput').value = state.target;
+
+        var daysLeft = Math.max(0, Math.ceil((new Date(DEFAULT_END_DATE + 'T23:59:59') - new Date()) / 86400000));
+        if ($('countdownText')) $('countdownText').textContent = daysLeft + ' hari menuju 31 Des 2027';
+        if ($('txCountText')) $('txCountText').textContent = state.transactions.length + ' transaksi';
+
+        var sg = $('saverStatsGrid');
+        if (sg) {
+          sg.innerHTML = '';
+          state.savers.forEach(function (sv) {
+            var box = document.createElement('div');
+            box.className = 'stat-box';
+            box.style.borderLeftColor = sv.color || '#0284c7';
+            var st = getSaverTotal(sv.id);
+            var cnt = state.transactions.filter(function (t) { return t.saverId === sv.id; }).length;
+            box.innerHTML = '<div class="name">' + sv.name + '</div>' +
+              '<div class="amount">' + formatRp(st) + '</div>' +
+              '<div class="sub">' + cnt + ' catatan</div>';
+            sg.appendChild(box);
+          });
+        }
+
+        var txSel = $('txSaver');
+        var flSel = $('filterSaver');
+        var prevTx = txSel ? txSel.value : '';
+        var prevFl = flSel ? flSel.value : 'all';
+        if (txSel) {
+          txSel.innerHTML = '';
+          state.savers.forEach(function (sv) {
+            var o = document.createElement('option');
+            o.value = sv.id;
+            o.textContent = sv.name;
+            txSel.appendChild(o);
+          });
+          if (prevTx && state.savers.some(function (s) { return s.id === prevTx; })) txSel.value = prevTx;
+          else if (activeSaver) txSel.value = activeSaver.id;
+        }
+        if (flSel) {
+          flSel.innerHTML = '<option value="all">Semua</option>';
+          state.savers.forEach(function (sv) {
+            var o = document.createElement('option');
+            o.value = sv.id;
+            o.textContent = sv.name;
+            flSel.appendChild(o);
+          });
+          flSel.value = prevFl;
+        }
+
+        renderHistory();
+
+        var sl = $('settingsSaverList');
+        if (sl) {
+          sl.innerHTML = '';
+          state.savers.forEach(function (sv) {
+            var row = document.createElement('div');
+            row.className = 'tx-item';
+            row.innerHTML = '<div class="tx-info"><strong style="color:' + (sv.color || '#0284c7') + '">' + sv.name + '</strong><div>' + formatRp(getSaverTotal(sv.id)) + '</div></div>';
+            if (state.savers.length > 1) {
+              var del = document.createElement('button');
+              del.type = 'button';
+              del.className = 'btn btn-danger';
+              del.style.padding = '6px 10px';
+              del.style.fontSize = '12px';
+              del.textContent = 'Hapus';
+              del.addEventListener('click', function () {
+                if (confirm('Hapus penabung ' + sv.name + '?')) {
+                  state.savers = state.savers.filter(function (x) { return x.id !== sv.id; });
+                  saveState();
+                  renderAll();
+                }
+              });
+              row.appendChild(del);
+            }
+            sl.appendChild(row);
+          });
+        }
+      }
+
+      function renderHistory() {
+        var list = $('txList');
+        if (!list) return;
+        var f = $('filterSaver') ? $('filterSaver').value : 'all';
+        var items = state.transactions.slice().sort(function (a, b) {
+          return (b.date || '').localeCompare(a.date || '') || (b.id - a.id);
+        }).filter(function (t) { return f === 'all' || t.saverId === f; });
+
+        if (!items.length) {
+          list.innerHTML = '<p style="text-align:center;color:var(--muted);font-size:13px;padding:12px;">Belum ada transaksi.</p>';
+          return;
+        }
+
+        list.innerHTML = '';
+        items.forEach(function (tx) {
+          var sv = state.savers.find(function (s) { return s.id === tx.saverId; });
+          var row = document.createElement('div');
+          row.className = 'tx-item';
+          var isOut = tx.type === 'out';
+          row.innerHTML =
+            '<div class="tx-info"><strong>' + (sv ? sv.name : 'Penabung') + ' • ' + (tx.note || (isOut ? 'Tarik' : 'Setor')) + '</strong>' +
+            '<div>' + tx.date + '</div></div>' +
+            '<div class="tx-right"><div class="tx-amount ' + (isOut ? 'tx-out' : 'tx-in') + '">' +
+            (isOut ? '-' : '+') + formatRp(tx.amount) + '</div></div>';
+          if (currentUserId !== 'guest') {
+            var d = document.createElement('button');
+            d.type = 'button';
+            d.className = 'btn btn-danger';
+            d.style.padding = '4px 8px';
+            d.style.fontSize = '11px';
+            d.style.marginTop = '4px';
+            d.textContent = 'Hapus';
+            d.addEventListener('click', function () {
+              state.transactions = state.transactions.filter(function (x) { return x.id !== tx.id; });
+              saveState();
+              renderAll();
+              showToast('Transaksi dihapus');
+            });
+            row.querySelector('.tx-right').appendChild(d);
+          }
+          list.appendChild(row);
+        });
+      }
+
+      document.addEventListener('DOMContentLoaded', function () {
+        applyBackground();
+        spawnHearts();
+        syncPhotoLockUI();
+        if ($('txDate')) $('txDate').value = todayISO();
+
+        loadLocal(function () {
+          renderAll();
+          initFirebase();
+        });
+
+        $('btnEnterGuest').addEventListener('click', function () { enterApp('guest'); });
+        $('btnSwitchUser').addEventListener('click', exitToLanding);
+        $('btnGoTransaksi').addEventListener('click', function () { switchTab('tabTransaksi'); });
+        $('btnEditTargetQuick').addEventListener('click', function () { switchTab('tabPengaturan'); });
+
+        var navBtns = document.querySelectorAll('.nav-btn');
+        for (var i = 0; i < navBtns.length; i++) {
+          navBtns[i].addEventListener('click', function () {
+            switchTab(this.getAttribute('data-tab'));
+          });
+        }
+
+        function unlockPhoto() { isPhotoUnlocked = true; syncPhotoLockUI(); }
+        function lockPhoto() { isPhotoUnlocked = false; syncPhotoLockUI(); }
+        $('landingUnlockBtn').addEventListener('click', unlockPhoto);
+        $('settingsUnlockPhotoBtn').addEventListener('click', unlockPhoto);
+        $('landingCancelPhotoBtn').addEventListener('click', lockPhoto);
+        $('settingsCancelPhotoBtn').addEventListener('click', lockPhoto);
+        $('landingPickBtn').addEventListener('click', function () {
+          if (isPhotoUnlocked) $('photoFileInput').click();
+        });
+        $('settingsPickPhotoBtn').addEventListener('click', function () {
+          if (isPhotoUnlocked) $('photoFileInput').click();
+        });
+
+        $('photoFileInput').addEventListener('change', function (e) {
+          var file = e.target.files && e.target.files[0];
+          if (!file) return;
+          var reader = new FileReader();
+          reader.onload = function (ev) {
+            compressImage(ev.target.result, 900, 0.68, function (compressed) {
+              state.bgPhoto = compressed;
+              applyBackground();
+              saveState();
+              lockPhoto();
+              showToast('Foto tersimpan & disinkronkan ke Cloud!');
+            });
+          };
+          reader.readAsDataURL(file);
+          e.target.value = '';
+        });
+
+        $('btnTypeIn').addEventListener('click', function () {
+          currentTxType = 'in';
+          $('btnTypeIn').className = 'btn btn-sky';
+          $('btnTypeOut').className = 'btn btn-soft';
+        });
+        $('btnTypeOut').addEventListener('click', function () {
+          currentTxType = 'out';
+          $('btnTypeOut').className = 'btn btn-pink';
+          $('btnTypeIn').className = 'btn btn-soft';
+        });
+
+        var chips = document.querySelectorAll('.chip');
+        for (var c = 0; c < chips.length; c++) {
+          chips[c].addEventListener('click', function () {
+            var add = Number(this.getAttribute('data-add')) || 0;
+            var cur = Number($('txAmount').value) || 0;
+            $('txAmount').value = cur + add;
+          });
+        }
+
+        $('txForm').addEventListener('submit', function (e) {
+          e.preventDefault();
+          if (currentUserId === 'guest') return;
+          var amt = Number($('txAmount').value) || 0;
+          if (amt <= 0) { showToast('Masukkan nominal valid'); return; }
+          state.transactions.push({
+            id: Date.now(),
+            saverId: $('txSaver').value,
+            type: currentTxType,
+            amount: amt,
+            date: $('txDate').value || todayISO(),
+            note: $('txNote').value.trim()
+          });
+          $('txAmount').value = '';
+          $('txNote').value = '';
+          saveState();
+          renderAll();
+          showToast('Tabungan tersimpan ke Cloud!');
+          switchTab('tabRingkasan');
+        });
+
+        $('filterSaver').addEventListener('change', renderHistory);
+
+        function openSaverModal() {
+          $('newSaverName').value = '';
+          $('saverModal').classList.remove('hidden');
+        }
+        $('btnAddSaverLanding').addEventListener('click', openSaverModal);
+        $('btnAddSaverSettings').addEventListener('click', openSaverModal);
+        $('btnCancelSaverModal').addEventListener('click', function () {
+          $('saverModal').classList.add('hidden');
+        });
+        $('btnConfirmSaverModal').addEventListener('click', function () {
+          var name = $('newSaverName').value.trim();
+          if (!name) { showToast('Nama tidak boleh kosong'); return; }
+          state.savers.push({
+            id: 's_' + Date.now(),
+            name: name,
+            color: $('newSaverColor').value
+          });
+          saveState();
+          $('saverModal').classList.add('hidden');
+          renderAll();
+          showToast(name + ' ditambahkan!');
+        });
+
+        $('btnSaveTarget').addEventListener('click', function () {
+          var val = Number($('settingsTargetInput').value) || 0;
+          if (val <= 0) return;
+          state.target = val;
+          saveState();
+          renderAll();
+          showToast('Target disimpan ke Cloud');
+        });
+
+        $('btnExportCsv').addEventListener('click', function () {
+          var lines = ['Tanggal,Penabung,Jenis,Nominal,Catatan'];
+          state.transactions.forEach(function (t) {
+            var sv = state.savers.find(function (s) { return s.id === t.saverId; });
+            lines.push([
+              t.date,
+              '"' + (sv ? sv.name : '') + '"',
+              t.type === 'out' ? 'Tarik' : 'Setor',
+              t.amount,
+              '"' + (t.note || '').replace(/"/g, '""') + '"'
+            ].join(','));
+          });
+          var blob = new Blob([lines.join('\n')], { type: 'text/csv;charset=utf-8;' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'nabung-andre-ester.csv';
+          a.click();
+        });
+
+        $('btnBackupJson').addEventListener('click', function () {
+          var blob = new Blob([JSON.stringify(state)], { type: 'application/json' });
+          var a = document.createElement('a');
+          a.href = URL.createObjectURL(blob);
+          a.download = 'backup-nabung-andre-ester.json';
+          a.click();
+          showToast('Backup JSON diunduh');
+        });
+
+        $('btnRestoreJson').addEventListener('click', function () {
+          $('restoreFileInput').click();
+        });
+        $('restoreFileInput').addEventListener('change', function (e) {
+          var f = e.target.files && e.target.files[0];
+          if (!f) return;
+          var r = new FileReader();
+          r.onload = function (ev) {
+            try {
+              var parsed = JSON.parse(ev.target.result);
+              if (parsed && Array.isArray(parsed.savers)) {
+                state = parsed;
+                applyBackground();
+                saveState();
+                renderAll();
+                showToast('Data berhasil dipulihkan & disinkronkan!');
+              }
+            } catch (err) {
+              showToast('File JSON tidak valid');
+            }
+          };
+          r.readAsText(f);
+          e.target.value = '';
+        });
+
+        $('btnResetData').addEventListener('click', function () {
+          if (!confirm('Hapus semua data transaksi dan reset ke awal di semua perangkat?')) return;
+          state.transactions = [];
+          state.target = 10000000;
+          saveState();
+          renderAll();
+          showToast('Data direset');
+        });
+      });
+    })();
+  </script>
+</body>
+</html>
